@@ -1,0 +1,133 @@
+package edu.upc.dsa;
+
+import edu.upc.dsa.domain.models.Inventario;
+import edu.upc.dsa.domain.models.Jugador;
+import edu.upc.dsa.domain.models.Objeto;
+import edu.upc.dsa.domain.models.Partida;
+import edu.upc.dsa.domain.repository.ExamRushManager;
+import edu.upc.dsa.domain.repository.ExamRushManagerImpl;
+import edu.upc.dsa.domain.to.RankingTO;
+import edu.upc.dsa.exceptions.*;
+import org.junit.After;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+
+import java.util.List;
+
+public class ExamRushManagerTest {
+    ExamRushManager em;
+    Jugador alex;
+    Objeto apuntes;
+
+    @Before
+    public void setUp() throws Exception {
+        this.em = ExamRushManagerImpl.getInstance();
+        this.em.clear();
+        this.alex = this.em.registrar("Alex", "alex@example.com", "exam1234", "exam1234");
+        this.apuntes = this.em.addObjeto("Apuntes de Java", "Resumen", 20.0, 3);
+    }
+
+    @After
+    public void tearDown() {
+        // Es un Singleton: dejamos los datos limpios para el siguiente test
+        this.em.clear();
+    }
+
+    @Test
+    public void registrarTest() throws Exception {
+        Assert.assertEquals(1, em.numJugadores());
+        Assert.assertEquals(100.0, alex.getSaldo(), 0.001);
+        Assert.assertNotEquals("exam1234", alex.getPasswordHash());
+
+        em.registrar("Sam", "sam@example.com", "secreto1", "secreto1");
+        Assert.assertEquals(2, em.numJugadores());
+    }
+
+    @Test
+    public void registrarErroresTest() {
+        Assert.assertThrows(DatosIncorrectosException.class, () ->
+                em.registrar("Sam", "sam@example.com", "secreto1", "secreto2"));
+        Assert.assertThrows(DatosIncorrectosException.class, () ->
+                em.registrar("Sam", "no-es-email", "secreto1", "secreto1"));
+        Assert.assertThrows(DatosIncorrectosException.class, () ->
+                em.registrar("Sam", "sam@example.com", "123", "123"));
+        Assert.assertThrows(EmailYaRegistradoException.class, () ->
+                em.registrar("Otro", "ALEX@example.com", "exam1234", "exam1234"));
+        Assert.assertEquals(1, em.numJugadores());
+    }
+
+    @Test
+    public void loginTest() throws Exception {
+        Jugador j = em.login("alex@example.com", "exam1234");
+        Assert.assertEquals(alex.getId(), j.getId());
+
+        Assert.assertThrows(CredencialesIncorrectasException.class, () ->
+                em.login("alex@example.com", "malaclave"));
+        Assert.assertThrows(CredencialesIncorrectasException.class, () ->
+                em.login("nadie@example.com", "exam1234"));
+    }
+
+    @Test
+    public void comprarYDevolverTest() throws Exception {
+        Inventario inv = em.comprar(alex.getId(), apuntes.getId(), 1);
+        Assert.assertEquals(1, inv.getCantidad());
+        Assert.assertEquals(80.0, em.getJugador(alex.getId()).getSaldo(), 0.001);
+        Assert.assertEquals(2, em.getObjeto(apuntes.getId()).getExistencias());
+        Assert.assertEquals(1, em.getInventario(alex.getId()).size());
+
+        inv = em.devolver(alex.getId(), apuntes.getId(), 1);
+        Assert.assertEquals(0, inv.getCantidad());
+        Assert.assertEquals(100.0, em.getJugador(alex.getId()).getSaldo(), 0.001);
+        Assert.assertEquals(3, em.getObjeto(apuntes.getId()).getExistencias());
+        Assert.assertEquals(0, em.getInventario(alex.getId()).size());
+    }
+
+    @Test
+    public void comprarErroresTest() throws Exception {
+        Assert.assertThrows(OperacionNoPermitidaException.class, () ->
+                em.comprar(alex.getId(), apuntes.getId(), 4));          // solo hay 3
+        Objeto caro = em.addObjeto("Portátil", "Muy caro", 500.0, 1);
+        Assert.assertThrows(OperacionNoPermitidaException.class, () ->
+                em.comprar(alex.getId(), caro.getId(), 1));             // saldo insuficiente
+        Assert.assertThrows(OperacionNoPermitidaException.class, () ->
+                em.devolver(alex.getId(), apuntes.getId(), 1));         // no lo tiene
+        Assert.assertThrows(JugadorNotFoundException.class, () ->
+                em.comprar(999, apuntes.getId(), 1));
+        Assert.assertThrows(ObjetoNotFoundException.class, () ->
+                em.comprar(alex.getId(), 999, 1));
+        Assert.assertThrows(DatosIncorrectosException.class, () ->
+                em.comprar(alex.getId(), apuntes.getId(), 0));
+    }
+
+    @Test
+    public void partidasYRankingTest() throws Exception {
+        Jugador sam = em.registrar("Sam", "sam@example.com", "secreto1", "secreto1");
+        Partida p = em.registrarPartida(alex.getId(), 85, 45);
+        Assert.assertEquals(9.0, p.getNotaExamen(), 0.001);
+        em.registrarPartida(sam.getId(), 120, 45);
+        em.registrarPartida(alex.getId(), 30, 45);
+
+        Assert.assertEquals(2, em.getPartidas(alex.getId()).size());
+        Assert.assertEquals(30, em.getPartidas(alex.getId()).get(0).getPuntuacion()); // la más reciente primero
+
+        List<RankingTO> ranking = em.getRanking(10);
+        Assert.assertEquals(3, ranking.size());
+        Assert.assertEquals("Sam", ranking.get(0).getNombre());
+        Assert.assertEquals(1, ranking.get(0).getPuesto());
+        Assert.assertEquals(85, ranking.get(1).getPuntuacion());
+
+        Assert.assertEquals(1, em.getRanking(1).size());
+        Assert.assertThrows(DatosIncorrectosException.class, () -> em.getRanking(0));
+        Assert.assertThrows(JugadorNotFoundException.class, () -> em.registrarPartida(999, 10, 45));
+    }
+
+    @Test
+    public void notaTest() {
+        Assert.assertEquals(0.0, ExamRushManagerImpl.calcularNota(39), 0.001);
+        Assert.assertEquals(5.0, ExamRushManagerImpl.calcularNota(40), 0.001);
+        Assert.assertEquals(7.0, ExamRushManagerImpl.calcularNota(60), 0.001);
+        Assert.assertEquals(9.0, ExamRushManagerImpl.calcularNota(80), 0.001);
+        Assert.assertEquals(10.0, ExamRushManagerImpl.calcularNota(100), 0.001);
+    }
+}

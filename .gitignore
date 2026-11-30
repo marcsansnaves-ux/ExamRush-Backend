@@ -1,0 +1,12 @@
+# Maven
+target/
+
+# IntelliJ
+.idea/
+*.iml
+*.iws
+out/
+
+# Sistema
+.DS_Store
+Thumbs.db
