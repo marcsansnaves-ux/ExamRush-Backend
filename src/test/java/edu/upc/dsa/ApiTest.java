@@ -92,6 +92,7 @@ public class ApiTest {
         Assert.assertEquals("200", r[0]);
         Assert.assertTrue(r[1].trim().startsWith("["));
         contiene(r[1], "\"nombre\":\"ApuntesdeJava\"");
+        contiene(r[1], "\"ventaja\":");
 
         r = llamar("POST", "tienda/compras", "{\"jugadorId\":1,\"objetoId\":1,\"cantidad\":1}");
         Assert.assertEquals("200", r[0]);

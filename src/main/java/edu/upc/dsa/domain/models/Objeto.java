@@ -2,6 +2,7 @@ package edu.upc.dsa.domain.models;
 
 /**
  * Objeto que se puede comprar en la tienda.
+ * Los objetos no dan puntos: dan una ventaja dentro de la partida (campo "ventaja").
  */
 public class Objeto {
     private int id;
@@ -9,6 +10,7 @@ public class Objeto {
     private String descripcion;
     private double precio;
     private int existencias;
+    private String ventaja;
 
     public Objeto() {
     }
@@ -19,6 +21,11 @@ public class Objeto {
         this.descripcion = descripcion;
         this.precio = precio;
         this.existencias = existencias;
+    }
+
+    public Objeto(int id, String nombre, String descripcion, double precio, int existencias, String ventaja) {
+        this(id, nombre, descripcion, precio, existencias);
+        this.ventaja = ventaja;
     }
 
     public int getId() { return id; }
@@ -35,6 +42,9 @@ public class Objeto {
 
     public int getExistencias() { return existencias; }
     public void setExistencias(int existencias) { this.existencias = existencias; }
+
+    public String getVentaja() { return ventaja; }
+    public void setVentaja(String ventaja) { this.ventaja = ventaja; }
 
     @Override
     public String toString() {

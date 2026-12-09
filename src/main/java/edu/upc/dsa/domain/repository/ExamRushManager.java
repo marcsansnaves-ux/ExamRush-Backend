@@ -22,6 +22,7 @@ public interface ExamRushManager {
 
     // Tienda
     Objeto addObjeto(String nombre, String descripcion, double precio, int existencias);
+    Objeto addObjeto(String nombre, String descripcion, double precio, int existencias, String ventaja);
     List<Objeto> getObjetos();
     Objeto getObjeto(int id) throws ObjetoNotFoundException;
     Inventario comprar(int jugadorId, int objetoId, int cantidad)

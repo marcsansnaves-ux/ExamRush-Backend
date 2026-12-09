@@ -32,16 +32,19 @@ public class TiendaService {
 
     public TiendaService() {
         this.em = ExamRushManagerImpl.getInstance();
-        // Objetos de ejemplo (como los tracks de la plantilla). Pendiente de confirmar con el grupo.
+        // Objetos de la tienda: no dan puntos, dan una ventaja en la partida.
         if (em.numObjetos() == 0) {
-            this.em.addObjeto("Apuntes de Java", "Resumen para estudiar más rápido.", 20.0, 25);
-            this.em.addObjeto("Café de biblioteca", "Te mantiene despierto durante la partida.", 10.0, 40);
-            this.em.addObjeto("Cuaderno técnico", "Protege de un objeto negativo.", 30.0, 15);
+            this.em.addObjeto("Apuntes de Java", "Resumen para estudiar más rápido.", 20.0, 25,
+                    "Los libros valen el doble durante 10 segundos");
+            this.em.addObjeto("Café de biblioteca", "Te mantiene despierto durante la partida.", 10.0, 40,
+                    "+10 segundos de partida");
+            this.em.addObjeto("Cuaderno técnico", "Organiza tus apuntes antes del examen.", 30.0, 15,
+                    "Escudo: ignora la siguiente distracción");
         }
     }
 
     @GET
-    @ApiOperation(value = "Listar los objetos de la tienda")
+    @ApiOperation(value = "Listar los objetos de la tienda", notes = "Cada objeto indica la ventaja que da en la partida")
     @ApiResponses(value = {
             @ApiResponse(code = 200, message = "Lista de objetos", response = Objeto.class, responseContainer = "List")
     })

@@ -109,8 +109,13 @@ public class ExamRushManagerImpl implements ExamRushManager {
     // ---------------------------------------------------------------- Tienda
 
     @Override
-    public synchronized Objeto addObjeto(String nombre, String descripcion, double precio, int existencias) {
-        Objeto o = new Objeto(nextObjetoId++, nombre, descripcion, precio, existencias);
+    public Objeto addObjeto(String nombre, String descripcion, double precio, int existencias) {
+        return this.addObjeto(nombre, descripcion, precio, existencias, null);
+    }
+
+    @Override
+    public synchronized Objeto addObjeto(String nombre, String descripcion, double precio, int existencias, String ventaja) {
+        Objeto o = new Objeto(nextObjetoId++, nombre, descripcion, precio, existencias, ventaja);
         this.objetos.add(o);
         logger.info("nuevo objeto " + o);
         return o;
