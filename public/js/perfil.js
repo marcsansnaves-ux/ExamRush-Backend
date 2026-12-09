@@ -1,4 +1,4 @@
-const jugador = jugadorActual();
+const jugador = requerirLogin();
 
 function linea(etiqueta, valor) {
   const termino = document.createElement('dt');
@@ -9,10 +9,7 @@ function linea(etiqueta, valor) {
 }
 
 async function cargarPerfil() {
-  if (!jugador) {
-    mostrarMensaje('Inicia sesión para consultar tu perfil.');
-    return;
-  }
+  if (!jugador) return;
   try {
     const [perfil, inventario, partidas] = await Promise.all([
       llamarApi(`/jugadores/${jugador.id}`),

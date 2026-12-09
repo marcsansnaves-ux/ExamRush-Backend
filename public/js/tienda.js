@@ -1,4 +1,4 @@
-const jugador = jugadorActual();
+const jugador = requerirLogin();
 
 function mostrarJugador() {
   if (jugador) {
@@ -68,6 +68,8 @@ async function movimiento(objetoId, devolver) {
   }
 }
 
-mostrarJugador();
-document.querySelector('#recargar').addEventListener('click', cargarTienda);
-cargarTienda();
+if (jugador) {
+  mostrarJugador();
+  document.querySelector('#recargar').addEventListener('click', cargarTienda);
+  cargarTienda();
+}

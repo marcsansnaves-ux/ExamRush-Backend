@@ -35,3 +35,27 @@ function mostrarMensaje(texto) {
 function textoError(error) {
   return error.message || 'No se pudo conectar con la API.';
 }
+
+// ---- Sesión: páginas interiores protegidas ----
+// Si alguien escribe directamente tienda.html o perfil.html sin haber hecho login,
+// se le manda al login y, al entrar, vuelve a la página que quería.
+function requerirLogin() {
+  const jugador = jugadorActual();
+  if (!jugador || !jugador.id) {
+    const pagina = location.pathname.split('/').pop() || 'index.html';
+    location.replace('login.html?volver=' + encodeURIComponent(pagina));
+    return null;
+  }
+  return jugador;
+}
+
+function cerrarSesion() {
+  sessionStorage.removeItem('jugador');
+  location.href = 'login.html';
+}
+
+// Cualquier enlace con id="salir" cierra la sesión
+document.addEventListener('DOMContentLoaded', () => {
+  const salir = document.querySelector('#salir');
+  if (salir) salir.addEventListener('click', (event) => { event.preventDefault(); cerrarSesion(); });
+});
