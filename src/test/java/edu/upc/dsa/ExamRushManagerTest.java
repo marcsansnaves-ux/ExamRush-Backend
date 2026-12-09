@@ -98,6 +98,8 @@ public class ExamRushManagerTest {
                 em.comprar(alex.getId(), 999, 1));
         Assert.assertThrows(DatosIncorrectosException.class, () ->
                 em.comprar(alex.getId(), apuntes.getId(), 0));
+        Assert.assertThrows(DatosIncorrectosException.class, () ->
+                em.comprar(alex.getId(), apuntes.getId(), 11));         // máximo 10 por compra
     }
 
     @Test

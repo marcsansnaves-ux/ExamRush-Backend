@@ -21,7 +21,10 @@ public class MyExceptionMapper implements ExceptionMapper<Exception> {
         if (ex instanceof WebApplicationException) {
             // Errores de Jersey (404 de ruta, JSON mal formado, etc.)
             int status = ((WebApplicationException) ex).getResponse().getStatus();
-            return Response.status(status).entity(new ErrorTO(status, "Petición no válida."))
+            String mensaje = status == 400
+                    ? "Los datos enviados no tienen el formato correcto (revisa los tipos de cada campo)."
+                    : "Petición no válida.";
+            return Response.status(status).entity(new ErrorTO(status, mensaje))
                     .type(MediaType.APPLICATION_JSON).build();
         }
         logger.error("Error no controlado", ex);

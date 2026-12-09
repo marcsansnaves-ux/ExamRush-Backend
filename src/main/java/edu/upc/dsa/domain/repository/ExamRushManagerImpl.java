@@ -7,6 +7,7 @@ import edu.upc.dsa.domain.models.Partida;
 import edu.upc.dsa.domain.to.RankingTO;
 import edu.upc.dsa.exceptions.*;
 import edu.upc.dsa.util.PasswordUtils;
+import edu.upc.dsa.util.Validaciones;
 import org.apache.log4j.Logger;
 
 import java.text.SimpleDateFormat;
@@ -58,14 +59,11 @@ public class ExamRushManagerImpl implements ExamRushManager {
     public synchronized Jugador registrar(String nombre, String email, String password, String password2)
             throws DatosIncorrectosException, EmailYaRegistradoException {
         logger.info("registrar(" + nombre + ", " + email + ")");
-        if (nombre == null || nombre.trim().isEmpty())
-            throw new DatosIncorrectosException("El nombre es obligatorio.");
-        if (email == null || !email.contains("@"))
-            throw new DatosIncorrectosException("El email no es válido.");
-        if (password == null || password.length() < 6)
-            throw new DatosIncorrectosException("La contraseña debe tener al menos 6 caracteres.");
-        if (!password.equals(password2))
-            throw new DatosIncorrectosException("Las contraseñas no coinciden.");
+        // Validaciones de servidor (mismas reglas que la web)
+        Validaciones.validarNombre(nombre);
+        Validaciones.validarEmail(email);
+        Validaciones.validarPassword(password);
+        Validaciones.validarPasswordsIguales(password, password2);
 
         String emailNormalizado = email.trim().toLowerCase();
         if (this.buscarPorEmail(emailNormalizado) != null) {
@@ -136,7 +134,9 @@ public class ExamRushManagerImpl implements ExamRushManager {
     public synchronized Inventario comprar(int jugadorId, int objetoId, int cantidad)
             throws DatosIncorrectosException, JugadorNotFoundException, ObjetoNotFoundException, OperacionNoPermitidaException {
         logger.info("comprar(jugador=" + jugadorId + ", objeto=" + objetoId + ", cantidad=" + cantidad + ")");
-        if (cantidad < 1) throw new DatosIncorrectosException("La cantidad debe ser 1 o más.");
+        Validaciones.validarId(jugadorId, "jugadorId");
+        Validaciones.validarId(objetoId, "objetoId");
+        Validaciones.validarCantidad(cantidad);
         Jugador j = this.getJugador(jugadorId);
         Objeto o = this.getObjeto(objetoId);
 
@@ -162,7 +162,9 @@ public class ExamRushManagerImpl implements ExamRushManager {
     public synchronized Inventario devolver(int jugadorId, int objetoId, int cantidad)
             throws DatosIncorrectosException, JugadorNotFoundException, ObjetoNotFoundException, OperacionNoPermitidaException {
         logger.info("devolver(jugador=" + jugadorId + ", objeto=" + objetoId + ", cantidad=" + cantidad + ")");
-        if (cantidad < 1) throw new DatosIncorrectosException("La cantidad debe ser 1 o más.");
+        Validaciones.validarId(jugadorId, "jugadorId");
+        Validaciones.validarId(objetoId, "objetoId");
+        Validaciones.validarCantidad(cantidad);
         Jugador j = this.getJugador(jugadorId);
         Objeto o = this.getObjeto(objetoId);
 
@@ -200,7 +202,8 @@ public class ExamRushManagerImpl implements ExamRushManager {
     public synchronized Partida registrarPartida(int jugadorId, int puntuacion, int duracionSegundos)
             throws DatosIncorrectosException, JugadorNotFoundException {
         logger.info("registrarPartida(jugador=" + jugadorId + ", puntuacion=" + puntuacion + ")");
-        if (puntuacion < 0) throw new DatosIncorrectosException("La puntuación no puede ser negativa.");
+        Validaciones.validarId(jugadorId, "jugadorId");
+        Validaciones.validarPuntuacion(puntuacion);
         if (duracionSegundos < 1 || duracionSegundos > 300)
             throw new DatosIncorrectosException("La duración debe estar entre 1 y 300 segundos.");
         this.getJugador(jugadorId);

@@ -129,6 +129,20 @@ public class ApiTest {
         Assert.assertEquals("200", r[0]);
         Assert.assertTrue(r[1], r[1].trim().startsWith("["));
 
+        // Validaciones de servidor: aunque alguien se salte la web, la API no acepta datos incorrectos
+        r = llamar("POST", "usuarios/registro",
+                "{\"nombre\":\"Sam\",\"email\":\"no-es-un-email\",\"password\":\"exam1234\",\"password2\":\"exam1234\"}");
+        Assert.assertEquals("400", r[0]);
+        r = llamar("POST", "usuarios/registro",
+                "{\"nombre\":\"Sam\",\"email\":\"sam@example.com\",\"password\":\"abcdefgh\",\"password2\":\"abcdefgh\"}");
+        Assert.assertEquals("400", r[0]);
+        r = llamar("POST", "tienda/compras", "{\"jugadorId\":1,\"objetoId\":1,\"cantidad\":-3}");
+        Assert.assertEquals("400", r[0]);
+        r = llamar("POST", "tienda/compras", "{\"jugadorId\":1,\"objetoId\":1,\"cantidad\":\"muchos\"}");
+        Assert.assertEquals("400", r[0]);
+        r = llamar("POST", "tienda/compras", "esto no es JSON");
+        Assert.assertEquals("400", r[0]);
+
         // Errores 404
         r = llamar("GET", "jugadores/999", null);
         Assert.assertEquals("404", r[0]);
